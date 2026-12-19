@@ -28,6 +28,23 @@ export function saveWorkout(userId, workout) {
   }
 }
 
+// Historia ćwiczenia pod wykres: jeden punkt na każdy trening, od najstarszego.
+//   maxKg  – największy ciężar w treningu
+//   volume – objętość = suma (kg × powtórzenia) po wszystkich seriach
+export function getExerciseHistory(userId, exerciseId) {
+  const points = []
+  for (const workout of loadWorkouts(userId)) {
+    const exercise = workout.exercises.find((e) => e.id === exerciseId)
+    if (!exercise || exercise.sets.length === 0) continue
+    points.push({
+      date: workout.date,
+      maxKg: Math.max(...exercise.sets.map((s) => s.kg)),
+      volume: exercise.sets.reduce((sum, s) => sum + s.kg * s.reps, 0),
+    })
+  }
+  return points
+}
+
 // Ostatni zapisany wynik ćwiczenia (z dowolnego dnia, więc np. przysiady
 // z Wariantu 1 widać też w Wariancie 2). Zwraca { date, kg, reps, sets } albo null.
 export function getLastResult(userId, exerciseId) {

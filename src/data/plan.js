@@ -54,6 +54,12 @@ export const DAYS = {
   },
 }
 
+// Lista wszystkich ćwiczeń bez powtórzeń (przysiady, RDL i brzuch są w dwóch wariantach).
+// Używana do wyboru ćwiczenia na zakładce Progres.
+export const ALL_EXERCISES = Object.values(DAYS)
+  .flatMap((day) => day.exercises)
+  .filter((exercise, index, list) => list.findIndex((e) => e.id === exercise.id) === index)
+
 // Trzy karty na panelu głównym. "Nogi" nie wskazują jednego dnia, tylko wybór wariantu.
 export const MENU_CARDS = [
   { id: 'klata', label: 'Klata', emoji: '❤️💪', day: 'klata' },

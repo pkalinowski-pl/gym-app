@@ -10,6 +10,7 @@ function UserSelect({ onSelect }) {
         <DayCard
           key={user.id}
           emoji={user.emoji}
+          image={user.avatar}
           label={user.name}
           onClick={() => onSelect(user.id)}
         />

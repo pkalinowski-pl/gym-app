@@ -13,6 +13,8 @@ export default defineConfig({
       // Dane treningowe (localStorage) zostają nietknięte przy aktualizacjach.
       registerType: 'autoUpdate',
       includeAssets: ['icons/apple-touch-icon.png'],
+      // Do cache offline trafiają też zdjęcia profilowe (domyślnie tylko kod i style)
+      workbox: { globPatterns: ['**/*.{js,css,html,png,jpg,webmanifest}'] },
       // Plik manifest.webmanifest: jak aplikacja wygląda po zainstalowaniu na telefonie
       manifest: {
         name: 'Dziennik Treningowy',

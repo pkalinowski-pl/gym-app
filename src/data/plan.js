@@ -1,3 +1,6 @@
+import piotrasAvatar from '../assets/avatars/piotras.jpg'
+import lukaszerAvatar from '../assets/avatars/lukaszer.jpg'
+
 // Plan treningowy: dni i ćwiczenia.
 // Każde ćwiczenie ma stałe "id" – po nim będziemy zapisywać wyniki i rysować wykresy.
 // Przysiady i RDL mają to samo id w obu wariantach nóg, więc ich progres jest wspólny.
@@ -67,8 +70,9 @@ export const MENU_CARDS = [
   { id: 'nogi', label: 'Nogi', emoji: '😭🦵', variants: ['nogi-1', 'nogi-2'] },
 ]
 
-// Dostępne profile (bez logowania)
+// Dostępne profile (bez logowania). "avatar" to zdjęcie z src/assets/avatars;
+// emoji zostaje jako zapasowa grafika, gdyby zdjęcie się nie wczytało.
 export const USERS = [
-  { id: 'piotras', name: 'Piotras', emoji: '🦍' },
-  { id: 'lukaszer', name: 'Łukaszer', emoji: '🐻' },
+  { id: 'piotras', name: 'Piotras', emoji: '🦍', avatar: piotrasAvatar },
+  { id: 'lukaszer', name: 'Łukaszer', emoji: '🐻', avatar: lukaszerAvatar },
 ]

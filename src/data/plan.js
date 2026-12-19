@@ -1,0 +1,68 @@
+// Plan treningowy: dni i ćwiczenia.
+// Każde ćwiczenie ma stałe "id" – po nim będziemy zapisywać wyniki i rysować wykresy.
+// Przysiady i RDL mają to samo id w obu wariantach nóg, więc ich progres jest wspólny.
+
+const przysiady = { id: 'przysiady-ze-sztanga', name: 'Przysiady ze sztangą' }
+const rdl = { id: 'rdl', name: 'RDL' }
+const brzuch = { id: 'brzuch', name: 'Brzuch' }
+
+// Dni treningowe. Klucz = id dnia (tak zapiszemy go w danych: "klata", "nogi-1" itd.)
+export const DAYS = {
+  klata: {
+    id: 'klata',
+    name: 'Klata',
+    exercises: [
+      { id: 'wyciskanie-sztangi-lezac', name: 'Wyciskanie sztangi leżąc' },
+      { id: 'wyciskanie-hantli-skos-dodatni', name: 'Wyciskanie hantli na skosie dodatnim' },
+      { id: 'wznosy-hantli-bokiem', name: 'Wznosy hantli bokiem' },
+      { id: 'rozpietki', name: 'Rozpiętki' },
+      { id: 'biceps-modlitewnik', name: 'Biceps modlitewnik' },
+    ],
+  },
+  plecy: {
+    id: 'plecy',
+    name: 'Plecy',
+    exercises: [
+      { id: 'sciaganie-drazka-nachwytem', name: 'Ściąganie drążka wyciągu górnego nachwytem szeroko' },
+      { id: 'wioslowanie-hantlem', name: 'Wiosłowanie hantlem jednorącz w oparciu o ławkę' },
+      { id: 'face-pulls', name: 'Face pulls' },
+      { id: 'sciaganie-liny-gorny', name: 'Ściąganie liny na wyciągu górnym' },
+      { id: 'sciaganie-nad-glowa-dolny', name: 'Ściąganie nad głową na wyciągu dolnym' },
+    ],
+  },
+  'nogi-1': {
+    id: 'nogi-1',
+    name: 'Nogi – Wariant 1',
+    exercises: [
+      przysiady,
+      rdl,
+      { id: 'rozwieranie', name: 'Rozwieranie' },
+      { id: 'zgniatanie', name: 'Zgniatanie' },
+      brzuch,
+    ],
+  },
+  'nogi-2': {
+    id: 'nogi-2',
+    name: 'Nogi – Wariant 2',
+    exercises: [
+      przysiady,
+      rdl,
+      { id: 'wyprosty-nog', name: 'Wyprosty nóg' },
+      { id: 'lydki', name: 'Łydki' },
+      brzuch,
+    ],
+  },
+}
+
+// Trzy karty na panelu głównym. "Nogi" nie wskazują jednego dnia, tylko wybór wariantu.
+export const MENU_CARDS = [
+  { id: 'klata', label: 'Klata', emoji: '❤️💪', day: 'klata' },
+  { id: 'plecy', label: 'Plecy', emoji: '😌🧍', day: 'plecy' },
+  { id: 'nogi', label: 'Nogi', emoji: '😭🦵', variants: ['nogi-1', 'nogi-2'] },
+]
+
+// Dostępne profile (bez logowania)
+export const USERS = [
+  { id: 'piotras', name: 'Piotras', emoji: '🦍' },
+  { id: 'lukaszer', name: 'Łukaszer', emoji: '🐻' },
+]

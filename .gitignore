@@ -1,0 +1,14 @@
+# Zainstalowane biblioteki (odtwarzane przez "npm install")
+node_modules/
+
+# Zbudowana wersja aplikacji (odtwarzana przez "npm run build")
+dist/
+
+# Pliki systemowe i edytorów
+.DS_Store
+Thumbs.db
+.vscode/
+*.log
+
+# Lokalne ustawienia Claude Code
+.claude/settings.local.json

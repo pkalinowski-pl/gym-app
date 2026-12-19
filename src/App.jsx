@@ -21,7 +21,7 @@ function App() {
   // Krok 4: trening wybranego dnia. Wstecz wraca do wyboru wariantu (nogi) lub panelu
   if (screen === 'workout') {
     const isLegs = dayId.startsWith('nogi')
-    return <Workout dayId={dayId} onBack={() => setScreen(isLegs ? 'legs' : 'dashboard')} />
+    return <Workout userId={userId} dayId={dayId} onBack={() => setScreen(isLegs ? 'legs' : 'dashboard')} />
   }
 
   // Krok 3: wybór wariantu nóg

@@ -2,15 +2,29 @@ import { useState } from 'react'
 import { DAYS } from '../data/plan'
 import BackButton from '../components/BackButton'
 import ExerciseCard from '../components/ExerciseCard'
+import { getLastResult, saveWorkout } from '../storage/storage'
 
 // Każde ćwiczenie to zawsze tyle samo identycznych serii
 const SETS_COUNT = 3
 
+// Dzisiejsza data jako "RRRR-MM-DD" w czasie lokalnym (toISOString dałby czas UTC)
+function todayString() {
+  const d = new Date()
+  const pad = (n) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+}
+
 // Ekran 4: trening wybranego dnia.
 // Przy każdym ćwiczeniu wpisujemy tylko kg i powtórzenia (jedna para wartości).
 // Stan "values": id ćwiczenia -> { kg, reps }, np. { "rdl": { kg: 60, reps: 8 } }
-function Workout({ dayId, onBack }) {
+function Workout({ userId, dayId, onBack }) {
   const day = DAYS[dayId]
+
+  // Ostatnie wyniki z poprzednich treningów (punkt odniesienia). Wczytujemy raz,
+  // przy wejściu na ekran, więc po zapisie nadal widać wynik sprzed tego treningu.
+  const [lastResults] = useState(() =>
+    Object.fromEntries(day.exercises.map((e) => [e.id, getLastResult(userId, e.id)])),
+  )
 
   const [values, setValues] = useState(() =>
     Object.fromEntries(day.exercises.map((e) => [e.id, { kg: '', reps: '' }])),
@@ -39,12 +53,12 @@ function Workout({ dayId, onBack }) {
       return
     }
 
-    const workout = { date: new Date().toISOString().slice(0, 10), day: dayId, exercises }
-    console.log('Trening do zapisu:', workout) // Etap 4: tu zapiszemy do localStorage
-    setMessage({
-      type: 'ok',
-      text: `Trening gotowy (wypełnione ćwiczenia: ${exercises.length}). Trwały zapis dodamy w Etapie 4.`,
-    })
+    const workout = { date: todayString(), day: dayId, exercises }
+    if (saveWorkout(userId, workout)) {
+      setMessage({ type: 'ok', text: `Zapisano trening ✓ (ćwiczenia: ${exercises.length})` })
+    } else {
+      setMessage({ type: 'error', text: 'Nie udało się zapisać (localStorage niedostępny).' })
+    }
   }
 
   return (
@@ -57,6 +71,7 @@ function Workout({ dayId, onBack }) {
           <ExerciseCard
             key={exercise.id}
             exercise={exercise}
+            last={lastResults[exercise.id]}
             value={values[exercise.id]}
             onChange={(newValue) => changeValue(exercise.id, newValue)}
             setsCount={SETS_COUNT}
@@ -77,10 +92,11 @@ function Workout({ dayId, onBack }) {
       <button
         type="button"
         onClick={handleSave}
+        disabled={message?.type === 'ok'} // po zapisie blokada, żeby nie zapisać dwa razy
         className="mt-4 h-14 w-full rounded-2xl bg-emerald-600 text-lg font-bold
-                   text-white active:bg-emerald-700"
+                   text-white active:bg-emerald-700 disabled:opacity-50"
       >
-        Zapisz trening
+        {message?.type === 'ok' ? 'Zapisano ✓' : 'Zapisz trening'}
       </button>
     </div>
   )

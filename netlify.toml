@@ -1,0 +1,10 @@
+# Ustawienia hostingu Netlify (czytane automatycznie po podłączeniu repozytorium)
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+# Service worker nie może być trwale cache'owany, inaczej aktualizacje nie dochodziłyby do telefonu
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"

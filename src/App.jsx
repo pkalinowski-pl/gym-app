@@ -4,12 +4,13 @@ import Dashboard from './screens/Dashboard'
 import LegVariant from './screens/LegVariant'
 import Workout from './screens/Workout'
 import Progress from './screens/Progress'
+import Data from './screens/Data'
 import BottomNav from './components/BottomNav'
 
 // Główny komponent: decyduje, który ekran pokazać.
 // Zamiast routera trzymamy w stanie kilka rzeczy:
 //   userId – kto trenuje (null = jeszcze nie wybrano)
-//   tab    – "trening" | "progres" (dolny pasek)
+//   tab    – "trening" | "progres" | "dane" (dolny pasek)
 //   screen – w zakładce Trening: "dashboard" | "legs" | "workout"
 //   dayId  – wybrany dzień, np. "klata", "nogi-1"
 function App() {
@@ -23,11 +24,11 @@ function App() {
     return <UserSelect onSelect={setUserId} />
   }
 
-  // Zakładka Progres (wykresy)
-  if (tab === 'progres') {
+  // Zakładki Progres (wykresy) i Dane (kopia zapasowa, eksport)
+  if (tab === 'progres' || tab === 'dane') {
     return (
       <>
-        <Progress userId={userId} />
+        {tab === 'progres' ? <Progress userId={userId} /> : <Data />}
         <BottomNav active={tab} onChange={setTab} />
       </>
     )

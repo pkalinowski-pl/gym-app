@@ -3,6 +3,7 @@
 const TABS = [
   { id: 'trening', label: 'Trening', emoji: '🏋️' },
   { id: 'progres', label: 'Progres', emoji: '📈' },
+  { id: 'dane', label: 'Dane', emoji: '💾' },
 ]
 
 function BottomNav({ active, onChange }) {

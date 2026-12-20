@@ -15,8 +15,9 @@ import gogisSheet from '../assets/intro/gogis-sheet.webp'
 const FADE = 'radial-gradient(ellipse 55% 80% at 50% 38%, #000 62%, transparent 100%)'
 const maskStyle = { maskImage: FADE, WebkitMaskImage: FADE }
 
-// Gogiś to arkusz 15 klatek (5 kolumn × 3 rzędy). Pozycja statyczna = ostatnia klatka
-// (patrzy przed siebie), używana gdy ktoś ma wyłączone animacje.
+// Gogiś to arkusz 15 klatek (5 kolumn × 3 rzędy). Wokół każdej klatki jest przezroczysty
+// margines, żeby przy skalowaniu (np. na ekranach 3x) nie "przeciekał" brzeg sąsiedniej klatki.
+// Pozycja statyczna = ostatnia klatka (patrzy przed siebie), gdy ktoś ma wyłączone animacje.
 const gogisStyle = {
   ...maskStyle,
   backgroundImage: `url(${gogisSheet})`,
@@ -35,19 +36,19 @@ function IntroHeader({ animate }) {
         <img
           src={piotri}
           alt="Piotri"
-          className={`aspect-square w-[30%] object-contain ${play ? 'intro-left' : ''}`}
+          className={`aspect-square w-[28%] object-contain ${play ? 'intro-left' : ''}`}
           style={maskStyle}
         />
         <div
           role="img"
           aria-label="Gogiś"
-          className={`gogis-look aspect-square w-[40%] bg-no-repeat ${play ? 'intro-pop' : ''}`}
+          className={`gogis-look aspect-square w-[44%] bg-no-repeat ${play ? 'intro-pop' : ''}`}
           style={gogisStyle}
         />
         <img
           src={lukasz}
           alt="Łuki"
-          className={`aspect-square w-[30%] object-contain ${play ? 'intro-right' : ''}`}
+          className={`aspect-square w-[28%] object-contain ${play ? 'intro-right' : ''}`}
           style={maskStyle}
         />
       </div>

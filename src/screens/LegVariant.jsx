@@ -1,6 +1,8 @@
 import { DAYS } from '../data/plan'
 import DayCard from '../components/DayCard'
 import BackButton from '../components/BackButton'
+import wariant1Icon from '../assets/menu/wariant1.png'
+import wariant2Icon from '../assets/menu/wariant2.png'
 
 // Ekran 3 (tylko dla nóg): wybór wariantu 1 lub 2
 function LegVariant({ onPick, onBack }) {
@@ -9,8 +11,8 @@ function LegVariant({ onPick, onBack }) {
       <BackButton onClick={onBack} />
       <h1 className="mb-6 text-3xl font-bold">Nogi: wybierz wariant</h1>
       <div className="flex flex-col gap-4">
-        <DayCard emoji="1️⃣" label="Wariant 1" onClick={() => onPick('nogi-1')} />
-        <DayCard emoji="2️⃣" label="Wariant 2" onClick={() => onPick('nogi-2')} />
+        <DayCard emoji="1️⃣" image={wariant1Icon} label="Wariant 1" onClick={() => onPick('nogi-1')} />
+        <DayCard emoji="2️⃣" image={wariant2Icon} label="Wariant 2" onClick={() => onPick('nogi-2')} />
       </div>
 
       {/* Podgląd, co jest w którym wariancie */}

@@ -23,7 +23,7 @@ function BottomNav({ active, onChange }) {
           onClick={() => onChange(tab.id)}
           aria-current={active === tab.id ? 'page' : undefined}
           className={`flex h-16 flex-1 flex-col items-center justify-center gap-0.5 text-sm font-medium ${
-            active === tab.id ? 'text-emerald-400' : 'text-neutral-500'
+            active === tab.id ? 'text-beige-300' : 'text-neutral-500'
           }`}
         >
           {/* Nieaktywna zakładka ma przygaszoną ikonę */}

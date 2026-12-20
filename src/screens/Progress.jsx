@@ -35,7 +35,7 @@ function Progress({ userId }) {
         value={exerciseId}
         onChange={(e) => setExerciseId(e.target.value)}
         className="mb-4 h-14 w-full rounded-xl bg-neutral-900 px-3 text-lg ring-1 ring-neutral-700
-                   focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                   focus:outline-none focus:ring-2 focus:ring-beige-300"
       >
         {ALL_EXERCISES.map((exercise) => (
           <option key={exercise.id} value={exercise.id}>
@@ -53,7 +53,7 @@ function Progress({ userId }) {
             onClick={() => setMetric(id)}
             aria-pressed={metric === id}
             className={`h-12 rounded-xl font-medium ${
-              metric === id ? 'bg-emerald-600 text-white' : 'bg-neutral-900 text-neutral-300 ring-1 ring-neutral-700'
+              metric === id ? 'bg-beige-300 text-neutral-900' : 'bg-neutral-900 text-neutral-300 ring-1 ring-neutral-700'
             }`}
           >
             {m.label}
@@ -97,9 +97,9 @@ function Progress({ userId }) {
                 <Line
                   type="monotone"
                   dataKey={metric}
-                  stroke="#34d399"
+                  stroke="#e9dcc3"
                   strokeWidth={2}
-                  dot={{ r: 4, fill: '#34d399', stroke: '#171717', strokeWidth: 2 }}
+                  dot={{ r: 4, fill: '#e9dcc3', stroke: '#171717', strokeWidth: 2 }}
                   activeDot={{ r: 6 }}
                   isAnimationActive={false}
                 />

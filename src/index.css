@@ -1,6 +1,14 @@
 /* Import Tailwinda: daje dostęp do klas typu bg-neutral-950, text-xl itd. */
 @import "tailwindcss";
 
+/* Kolor przewodni aplikacji (jasny beż). Zmiana tutaj zmienia przyciski, nawigację i wykres.
+   Używamy go jako klas: bg-beige-300, text-beige-300, ring-beige-300 itd. */
+@theme {
+  --color-beige-300: #e9dcc3; /* główny */
+  --color-beige-400: #d9c7a5; /* wciśnięty przycisk */
+  --color-beige-950: #2b2519; /* ciemne tło komunikatów */
+}
+
 /* Ciemny motyw dla całej strony */
 html,
 body {

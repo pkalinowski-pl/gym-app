@@ -82,7 +82,7 @@ function Workout({ userId, dayId, onBack }) {
       {message && (
         <p
           className={`mt-6 rounded-xl p-3 text-center text-sm ${
-            message.type === 'ok' ? 'bg-emerald-950 text-emerald-300' : 'bg-red-950 text-red-300'
+            message.type === 'ok' ? 'bg-beige-950 text-beige-300' : 'bg-red-950 text-red-300'
           }`}
         >
           {message.text}
@@ -93,8 +93,8 @@ function Workout({ userId, dayId, onBack }) {
         type="button"
         onClick={handleSave}
         disabled={message?.type === 'ok'} // po zapisie blokada, żeby nie zapisać dwa razy
-        className="mt-4 h-14 w-full rounded-2xl bg-emerald-600 text-lg font-bold
-                   text-white active:bg-emerald-700 disabled:opacity-50"
+        className="mt-4 h-14 w-full rounded-2xl bg-beige-300 text-lg font-bold
+                   text-neutral-900 active:bg-beige-400 disabled:opacity-50"
       >
         {message?.type === 'ok' ? 'Zapisano ✓' : 'Zapisz trening'}
       </button>

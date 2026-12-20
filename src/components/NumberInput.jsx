@@ -34,7 +34,7 @@ function NumberInput({ value, onChange, step = 1, label, unit }) {
           onFocus={(e) => e.target.select()}
           placeholder="0"
           className="h-12 w-full min-w-0 rounded-xl bg-neutral-950 px-0 text-center text-lg font-semibold
-                     ring-1 ring-neutral-700 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                     ring-1 ring-neutral-700 focus:outline-none focus:ring-2 focus:ring-beige-300"
         />
         <button type="button" aria-label={`${label} plus`} className={buttonClass} onClick={() => change(step)}>
           +

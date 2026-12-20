@@ -100,7 +100,7 @@ function Data() {
       {message && (
         <p
           className={`mb-4 rounded-xl p-3 text-center text-sm ${
-            message.type === 'ok' ? 'bg-emerald-950 text-emerald-300' : 'bg-red-950 text-red-300'
+            message.type === 'ok' ? 'bg-beige-950 text-beige-300' : 'bg-red-950 text-red-300'
           }`}
         >
           {message.text}

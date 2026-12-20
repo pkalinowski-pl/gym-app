@@ -77,6 +77,6 @@ export const MENU_CARDS = [
 // Dostępne profile (bez logowania). "avatar" to zdjęcie z src/assets/avatars;
 // emoji zostaje jako zapasowa grafika, gdyby zdjęcie się nie wczytało.
 export const USERS = [
-  { id: 'piotras', name: 'Piotras', emoji: '🦍', avatar: piotrasAvatar },
-  { id: 'lukaszer', name: 'Łukaszer', emoji: '🐻', avatar: lukaszerAvatar },
+  { id: 'piotras', name: 'Piotri', emoji: '🦍', avatar: piotrasAvatar },
+  { id: 'lukaszer', name: 'Łuki', emoji: '🐻', avatar: lukaszerAvatar },
 ]

@@ -46,7 +46,7 @@ function IntroHeader({ animate }) {
         />
         <img
           src={lukasz}
-          alt="Łukasz"
+          alt="Łuki"
           className={`aspect-square w-[30%] object-contain ${play ? 'intro-right' : ''}`}
           style={maskStyle}
         />

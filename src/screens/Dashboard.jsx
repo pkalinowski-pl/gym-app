@@ -21,6 +21,7 @@ function Dashboard({ userId, onPickDay, onPickLegs, onChangeUser }) {
           <DayCard
             key={card.id}
             emoji={card.emoji}
+            image={card.image}
             label={card.label}
             onClick={() => handleClick(card)}
           />

@@ -1,5 +1,9 @@
 import piotrasAvatar from '../assets/avatars/piotras.jpg'
 import lukaszerAvatar from '../assets/avatars/lukaszer.jpg'
+// Ikony dni treningowych (PNG z przezroczystym tłem)
+import klataIcon from '../assets/menu/klata.png'
+import plecyIcon from '../assets/menu/plecy.png'
+import nogiIcon from '../assets/menu/nogi.png'
 
 // Plan treningowy: dni i ćwiczenia.
 // Każde ćwiczenie ma stałe "id" – po nim będziemy zapisywać wyniki i rysować wykresy.
@@ -65,9 +69,9 @@ export const ALL_EXERCISES = Object.values(DAYS)
 
 // Trzy karty na panelu głównym. "Nogi" nie wskazują jednego dnia, tylko wybór wariantu.
 export const MENU_CARDS = [
-  { id: 'klata', label: 'Klata', emoji: '❤️💪', day: 'klata' },
-  { id: 'plecy', label: 'Plecy', emoji: '😌🧍', day: 'plecy' },
-  { id: 'nogi', label: 'Nogi', emoji: '😭🦵', variants: ['nogi-1', 'nogi-2'] },
+  { id: 'klata', label: 'Klata', emoji: '❤️💪', image: klataIcon, day: 'klata' },
+  { id: 'plecy', label: 'Plecy', emoji: '😌🧍', image: plecyIcon, day: 'plecy' },
+  { id: 'nogi', label: 'Nogi', emoji: '😭🦵', image: nogiIcon, variants: ['nogi-1', 'nogi-2'] },
 ]
 
 // Dostępne profile (bez logowania). "avatar" to zdjęcie z src/assets/avatars;

@@ -17,6 +17,29 @@ body {
   color-scheme: dark;
 }
 
+/* Animacja wejścia (IntroHeader): postacie wsuwają się z boków, logo się wyłania */
+@keyframes intro-from-left {
+  from { transform: translateX(-120%); opacity: 0; }
+  65% { transform: translateX(4%); opacity: 1; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes intro-from-right {
+  from { transform: translateX(120%); opacity: 0; }
+  65% { transform: translateX(-4%); opacity: 1; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes intro-fade {
+  from { transform: translateY(8px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.intro-left { animation: intro-from-left 0.5s cubic-bezier(0.2, 0.8, 0.3, 1) both; }
+.intro-right { animation: intro-from-right 0.5s cubic-bezier(0.2, 0.8, 0.3, 1) both; }
+.intro-logo { animation: intro-fade 0.6s 0.2s ease-out both; }
+/* Gdy ktoś ma w telefonie włączone "ogranicz animacje", pokazujemy od razu stan końcowy */
+@media (prefers-reduced-motion: reduce) {
+  .intro-left, .intro-right, .intro-logo { animation: none; }
+}
+
 body {
   margin: 0;
   min-height: 100dvh;

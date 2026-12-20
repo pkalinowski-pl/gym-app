@@ -64,28 +64,45 @@ body {
 .intro-pop { animation: intro-pop 0.3s 0.1s ease-out both; }
 
 /* Gogiś rozgląda się w pętli, dopóki jesteśmy na ekranie startowym.
-   Arkusz ma 15 klatek (5 kolumn × 3 rzędy), a każdy krok przeskakuje na następną klatkę. */
+   Arkusz ma 30 klatek (6 kolumn × 5 rzędów) po 100 ms, czyli 3 s na cały obrót
+   (tempo oryginalnego gifa). Każdy krok przeskakuje na następną klatkę.
+   Żeby zwolnić albo przyspieszyć, wystarczy zmienić czas "3s" w dwóch miejscach niżej. */
 @keyframes gogis-look {
   0% { background-position: 0% 0%; }
-  6.667% { background-position: 25% 0%; }
-  13.333% { background-position: 50% 0%; }
-  20% { background-position: 75% 0%; }
-  26.667% { background-position: 100% 0%; }
-  33.333% { background-position: 0% 50%; }
-  40% { background-position: 25% 50%; }
-  46.667% { background-position: 50% 50%; }
-  53.333% { background-position: 75% 50%; }
-  60% { background-position: 100% 50%; }
-  66.667% { background-position: 0% 100%; }
-  73.333% { background-position: 25% 100%; }
-  80% { background-position: 50% 100%; }
-  86.667% { background-position: 75% 100%; }
-  93.333%, 100% { background-position: 100% 100%; }
+  3.333% { background-position: 20% 0%; }
+  6.667% { background-position: 40% 0%; }
+  10% { background-position: 60% 0%; }
+  13.333% { background-position: 80% 0%; }
+  16.667% { background-position: 100% 0%; }
+  20% { background-position: 0% 25%; }
+  23.333% { background-position: 20% 25%; }
+  26.667% { background-position: 40% 25%; }
+  30% { background-position: 60% 25%; }
+  33.333% { background-position: 80% 25%; }
+  36.667% { background-position: 100% 25%; }
+  40% { background-position: 0% 50%; }
+  43.333% { background-position: 20% 50%; }
+  46.667% { background-position: 40% 50%; }
+  50% { background-position: 60% 50%; }
+  53.333% { background-position: 80% 50%; }
+  56.667% { background-position: 100% 50%; }
+  60% { background-position: 0% 75%; }
+  63.333% { background-position: 20% 75%; }
+  66.667% { background-position: 40% 75%; }
+  70% { background-position: 60% 75%; }
+  73.333% { background-position: 80% 75%; }
+  76.667% { background-position: 100% 75%; }
+  80% { background-position: 0% 100%; }
+  83.333% { background-position: 20% 100%; }
+  86.667% { background-position: 40% 100%; }
+  90% { background-position: 60% 100%; }
+  93.333% { background-position: 80% 100%; }
+  96.667%, 100% { background-position: 100% 100%; }
 }
-.gogis-look { animation: gogis-look 1.2s steps(1, end) infinite; }
+.gogis-look { animation: gogis-look 3s steps(1, end) infinite; }
 /* Przy wejściu Gogiś jednocześnie się pojawia i zaczyna rozglądać */
 .gogis-look.intro-pop {
-  animation: intro-pop 0.3s 0.1s ease-out both, gogis-look 1.2s steps(1, end) infinite;
+  animation: intro-pop 0.3s 0.1s ease-out both, gogis-look 3s steps(1, end) infinite;
 }
 
 /* Gdy ktoś ma w telefonie włączone "ogranicz animacje", pokazujemy od razu stan końcowy */

@@ -15,13 +15,13 @@ import gogisSheet from '../assets/intro/gogis-sheet.webp'
 const FADE = 'radial-gradient(ellipse 55% 80% at 50% 38%, #000 62%, transparent 100%)'
 const maskStyle = { maskImage: FADE, WebkitMaskImage: FADE }
 
-// Gogiś to arkusz 15 klatek (5 kolumn × 3 rzędy). Wokół każdej klatki jest przezroczysty
+// Gogiś to arkusz 30 klatek (6 kolumn × 5 rzędów). Wokół każdej klatki jest przezroczysty
 // margines, żeby przy skalowaniu (np. na ekranach 3x) nie "przeciekał" brzeg sąsiedniej klatki.
 // Pozycja statyczna = ostatnia klatka (patrzy przed siebie), gdy ktoś ma wyłączone animacje.
 const gogisStyle = {
   ...maskStyle,
   backgroundImage: `url(${gogisSheet})`,
-  backgroundSize: '500% 300%',
+  backgroundSize: '600% 500%',
   backgroundPosition: '100% 100%',
 }
 

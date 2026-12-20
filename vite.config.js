@@ -14,7 +14,7 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icons/apple-touch-icon.png'],
       // Do cache offline trafiają też zdjęcia profilowe (domyślnie tylko kod i style)
-      workbox: { globPatterns: ['**/*.{js,css,html,png,jpg,woff2,webmanifest}'] },
+      workbox: { globPatterns: ['**/*.{js,css,html,png,jpg,webp,woff2,webmanifest}'] },
       // Plik manifest.webmanifest: jak aplikacja wygląda po zainstalowaniu na telefonie
       manifest: {
         name: 'Dziennik Treningowy',

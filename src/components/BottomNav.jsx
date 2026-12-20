@@ -1,9 +1,13 @@
 // Dolny pasek nawigacji: przełączanie między treningiem a progresem.
 // Przyklejony do dołu ekranu, żeby był pod kciukiem.
+import treningIcon from '../assets/menu/nav-trening.png'
+import progresIcon from '../assets/menu/nav-progres.png'
+import daneIcon from '../assets/menu/nav-dane.png'
+
 const TABS = [
-  { id: 'trening', label: 'Trening', emoji: '🏋️' },
-  { id: 'progres', label: 'Progres', emoji: '📈' },
-  { id: 'dane', label: 'Dane', emoji: '💾' },
+  { id: 'trening', label: 'Trening', icon: treningIcon },
+  { id: 'progres', label: 'Progres', icon: progresIcon },
+  { id: 'dane', label: 'Dane', icon: daneIcon },
 ]
 
 function BottomNav({ active, onChange }) {
@@ -22,7 +26,12 @@ function BottomNav({ active, onChange }) {
             active === tab.id ? 'text-emerald-400' : 'text-neutral-500'
           }`}
         >
-          <span className="text-xl">{tab.emoji}</span>
+          {/* Nieaktywna zakładka ma przygaszoną ikonę */}
+          <img
+            src={tab.icon}
+            alt=""
+            className={`h-8 w-8 object-contain ${active === tab.id ? '' : 'opacity-50'}`}
+          />
           {tab.label}
         </button>
       ))}

@@ -175,6 +175,7 @@ function ExerciseCard({ exercise, last, sets, onChange }) {
           label={`${exercise.name} ciężar`}
           unit="kg"
           step={2.5}
+          decimal
           {...fieldProps('kg')}
         />
         <NumberInput

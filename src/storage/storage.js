@@ -145,14 +145,13 @@ export function getExerciseHistory(userId, exerciseId) {
 }
 
 // Ostatni zapisany wynik ćwiczenia (z dowolnego dnia, więc np. przysiady
-// z Wariantu 1 widać też w Wariancie 2). Zwraca { date, kg, reps, sets } albo null.
+// z Wariantu 1 widać też w Wariancie 2). Zwraca { date, sets: [{ kg, reps }] } albo null.
 export function getLastResult(userId, exerciseId) {
   const all = loadWorkouts(userId)
   for (let i = all.length - 1; i >= 0; i--) {
     const exercise = all[i].exercises.find((e) => e.id === exerciseId)
     if (exercise && exercise.sets.length > 0) {
-      const first = exercise.sets[0]
-      return { date: all[i].date, kg: first.kg, reps: first.reps, sets: exercise.sets.length }
+      return { date: all[i].date, sets: exercise.sets }
     }
   }
   return null

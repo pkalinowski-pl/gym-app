@@ -1,23 +1,36 @@
-# Projekt: Dziennik Treningowy (Piotras & Łukaszer)
+# Projekt: Dziennik Treningowy (Piotri & Łuki)
+
+Robocza nazwa i logo: **PurrGainz** (na razie tylko na ekranie startowym; tytuł strony i nazwa zainstalowanej aplikacji są jeszcze stare).
 
 ## Cel projektu
 Prosta, mobilna aplikacja webowa (PWA, mobile-first, dark mode) do śledzenia treningów siłowych i progresu dla dwóch użytkowników.
 
+Główne założenia:
+- **Szybkość na siłowni:** od otwarcia aplikacji do wpisania wyniku ma być jak najmniej kroków. Animacje nie mogą blokować klikania.
+- **Spokój na ekranie:** mało przycisków i informacji naraz. Rzadziej używane opcje pokazują się dopiero, gdy są potrzebne.
+- **Bezpieczeństwo danych:** aktualizacje aplikacji nie mogą kasować ani psuć zapisanych treningów.
+
 ## Użytkownicy
-- Na ekranie startowym prosty wybór profilu: **Piotras** lub **Łukaszer** (bez hasła i logowania na tym etapie).
+- Na ekranie startowym prosty wybór profilu: **Piotri** lub **Łuki** (bez hasła i logowania na tym etapie).
+- W kodzie i danych profile mają id `piotras` i `lukaszer`. **Nie zmieniać ich**, bo pod nimi zapisana jest historia treningów.
 - Każda osoba ma własną, niezależną historię treningów i wykresy.
 
 ## Nawigacja i widoki
-1. **Ekran wyboru użytkownika** (Piotras / Łukaszer).
-2. **Główny panel treningowy** – 3 główne karty/przyciski dni treningowych:
-   - **Klata** (grafika: serce + klatka piersiowa)
-   - **Plecy** (grafika: spokojna mina + plecy)
-   - **Nogi** (grafika: płacząca mina + nogi) — po wejściu wybór wariantu: **Wariant 1** lub **Wariant 2**.
+Dolny pasek: **Trening**, **Progres**, **Dane**.
+
+1. **Ekran wyboru użytkownika** – logo, awatary Piotri i Łuki, a między nimi animowany Gogiś.
+2. **Główny panel treningowy** – 3 karty dni treningowych z ikonami kotów: **Klata**, **Plecy**, **Nogi** (po wejściu wybór: **Wariant 1** lub **Wariant 2**).
 3. **Widok treningu (wybrany dzień)**:
-   - Lista ćwiczeń z możliwością dodawania serii, szybkiego wpisywania ciężaru (kg) i liczby powtórzeń oraz przycisku „Zapisz trening”.
-   - Przy każdym ćwiczeniu wyświetlanie ostatniego zapisanego wyniku (jako punkt odniesienia).
-4. **Osobna zakładka „Progres” (Wykresy)**:
-   - Wybór konkretnego ćwiczenia i wyświetlanie wykresu zmian ciężaru maksymalnego / objętości w czasie (biblioteka Recharts).
+   - Lista ćwiczeń, szybkie wpisywanie ciężaru (kg) i liczby powtórzeń, przycisk „Zapisz trening”.
+   - Przy każdym ćwiczeniu ostatni zapisany wynik (jako punkt odniesienia).
+   - Domyślnie 3 takie same serie: jedna para pól kg/powtórzenia zmienia wszystkie naraz.
+   - Po dotknięciu „3 serie” można dodać lub usunąć serię albo wybrać jedną i zmienić tylko ją (w tych samych polach).
+4. **Progres** – wybór ćwiczenia i wykres ciężaru maksymalnego / objętości w czasie (Recharts).
+5. **Dane** – kopia zapasowa i import JSON, eksport CSV do analizy na komputerze.
+
+## Stan i kierunek rozwoju
+- **Gotowe:** treningi z elastycznymi seriami, wykresy, PWA, publikacja na Netlify (automatycznie po wysłaniu na `main`), kopie zapasowe i eksport.
+- **Następny duży krok:** synchronizacja przez Supabase. Zapis najpierw lokalnie, żeby aplikacja działała bez zasięgu, a wysyłka do bazy w tle.
 
 ## Plan treningowy
 
@@ -52,9 +65,11 @@ Prosta, mobilna aplikacja webowa (PWA, mobile-first, dark mode) do śledzenia tr
 ## Stack technologiczny i zasady
 - **Frontend:** React + Vite + Tailwind CSS.
 - **Wykresy:** Recharts (lekka i prosta biblioteka pod Reacta).
-- **Zapis danych (MVP):** `localStorage` (każdy profil pod osobnym kluczem, żeby dane się nie mieszały).
+- **Wygląd:** ciemne tło, jasnobeżowy akcent (`beige-*` w `src/index.css`), czcionka Nunito.
+- **Zapis danych (MVP):** `localStorage` (każdy profil pod osobnym kluczem, żeby dane się nie mieszały). Zmiana formatu danych wymaga migracji w `src/storage/storage.js`.
 - **Język interfejsu:** Polski.
 - **Zasady pracy dla agenta:**
   - Projektuj interfejs przede wszystkim pod telefon (duże przyciski, wygodne pola liczbowe do wpisywania jedną ręką na siłowni).
   - Zanim wprowadzisz dużą zmianę lub utworzysz wiele plików, przedstaw krótki plan i poczekaj na akceptację.
   - Pisz czytelny, prosty kod z krótkimi komentarzami po polsku przy ważniejszej logice.
+  - Opisy commitów i wszystko, co widać na GitHubie, pisz po angielsku.

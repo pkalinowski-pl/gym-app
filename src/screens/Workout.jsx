@@ -4,8 +4,8 @@ import BackButton from '../components/BackButton'
 import ExerciseCard from '../components/ExerciseCard'
 import { getLastResult, saveWorkout } from '../storage/storage'
 
-// Każde ćwiczenie to zawsze tyle samo identycznych serii
-const SETS_COUNT = 3
+// Tyle serii ma na start każde ćwiczenie (na karcie można dodać lub usunąć)
+const DEFAULT_SETS = 3
 
 // Dzisiejsza data jako "RRRR-MM-DD" w czasie lokalnym (toISOString dałby czas UTC)
 function todayString() {
@@ -15,8 +15,7 @@ function todayString() {
 }
 
 // Ekran 4: trening wybranego dnia.
-// Przy każdym ćwiczeniu wpisujemy tylko kg i powtórzenia (jedna para wartości).
-// Stan "values": id ćwiczenia -> { kg, reps }, np. { "rdl": { kg: 60, reps: 8 } }
+// Stan "values": id ćwiczenia -> lista serii, np. { "rdl": [{ kg: 60, reps: 8 }, ...] }
 function Workout({ userId, dayId, onBack }) {
   const day = DAYS[dayId]
 
@@ -27,26 +26,30 @@ function Workout({ userId, dayId, onBack }) {
   )
 
   const [values, setValues] = useState(() =>
-    Object.fromEntries(day.exercises.map((e) => [e.id, { kg: '', reps: '' }])),
+    Object.fromEntries(
+      day.exercises.map((e) => [e.id, Array.from({ length: DEFAULT_SETS }, () => ({ kg: '', reps: '' }))]),
+    ),
   )
   // Komunikat po kliknięciu „Zapisz trening"
   const [message, setMessage] = useState(null)
 
-  function changeValue(exerciseId, newValue) {
-    setValues((prev) => ({ ...prev, [exerciseId]: newValue }))
+  function changeSets(exerciseId, newSets) {
+    setValues((prev) => ({ ...prev, [exerciseId]: newSets }))
     setMessage(null)
   }
 
-  // Zbiera trening w formacie, który w Etapie 4 zapiszemy do localStorage.
-  // Każde wypełnione ćwiczenie dostaje SETS_COUNT identycznych serii.
-  // Pomijamy ćwiczenia bez powtórzeń.
+  // Zbiera trening i zapisuje go w localStorage.
+  // Pomijamy serie bez powtórzeń oraz ćwiczenia, w których nie została żadna seria.
   function handleSave() {
     const exercises = day.exercises
-      .filter((e) => Number(values[e.id].reps) > 0)
-      .map((e) => {
-        const set = { kg: Number(values[e.id].kg) || 0, reps: Number(values[e.id].reps) }
-        return { id: e.id, name: e.name, sets: Array.from({ length: SETS_COUNT }, () => ({ ...set })) }
-      })
+      .map((e) => ({
+        id: e.id,
+        name: e.name,
+        sets: values[e.id]
+          .filter((s) => Number(s.reps) > 0)
+          .map((s) => ({ kg: Number(s.kg) || 0, reps: Number(s.reps) })),
+      }))
+      .filter((e) => e.sets.length > 0)
 
     if (exercises.length === 0) {
       setMessage({ type: 'error', text: 'Wpisz powtórzenia przynajmniej przy jednym ćwiczeniu.' })
@@ -72,9 +75,8 @@ function Workout({ userId, dayId, onBack }) {
             key={exercise.id}
             exercise={exercise}
             last={lastResults[exercise.id]}
-            value={values[exercise.id]}
-            onChange={(newValue) => changeValue(exercise.id, newValue)}
-            setsCount={SETS_COUNT}
+            sets={values[exercise.id]}
+            onChange={(newSets) => changeSets(exercise.id, newSets)}
           />
         ))}
       </div>

@@ -22,7 +22,8 @@ Dolny pasek: **Trening**, **Progres**, **Dane**.
 2. **Główny panel treningowy** – 3 karty dni treningowych z ikonami kotów: **Klata**, **Plecy**, **Nogi** (po wejściu wybór: **Wariant 1** lub **Wariant 2**).
 3. **Widok treningu (wybrany dzień)**:
    - Lista ćwiczeń, szybkie wpisywanie ciężaru (kg) i liczby powtórzeń, przycisk „Zapisz trening”.
-   - Przy każdym ćwiczeniu ostatni zapisany wynik (jako punkt odniesienia).
+   - Przy każdym ćwiczeniu ostatni zapisany wynik. Jego dotknięcie wpisuje go w pola, a w pustych polach jest szarą podpowiedzią.
+   - Każda zmiana od razu trafia do szkicu (osobno dla profilu i dnia), więc wyjście z ekranu nie kasuje wpisanych liczb.
    - Domyślnie 3 takie same serie: jedna para pól kg/powtórzenia zmienia wszystkie naraz.
    - Po dotknięciu „3 serie” można dodać lub usunąć serię albo wybrać jedną i zmienić tylko ją (w tych samych polach).
 4. **Progres** – wybór ćwiczenia i wykres ciężaru maksymalnego / objętości w czasie (Recharts).

@@ -86,6 +86,13 @@ function Workout({ userId, dayId, onBack }) {
   // Zbiera trening i zapisuje go w localStorage.
   // Pomijamy serie bez powtórzeń oraz ćwiczenia, w których nie została żadna seria.
   function handleSave() {
+    // Ciężar bez powtórzeń to zwykle przeoczenie, więc przypominamy zamiast pomijać
+    const incomplete = day.exercises.filter((e) => values[e.id].some((s) => s.kg !== '' && s.reps === ''))
+    if (incomplete.length > 0) {
+      setMessage({ type: 'error', text: `Brakuje powtórzeń: ${incomplete.map((e) => e.name).join(', ')}.` })
+      return
+    }
+
     const exercises = day.exercises
       .map((e) => ({
         id: e.id,

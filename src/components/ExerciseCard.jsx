@@ -7,7 +7,8 @@ import NumberInput from './NumberInput'
 //
 // Zwykle pola zmieniają wszystkie serie naraz (selected = null).
 // Po dotknięciu „3 serie" widać poszczególne serie. Po wybraniu jednej z nich
-// te same pola zmieniają tylko ją.
+// te same pola zmieniają tylko ją (ponowne dotknięcie wraca do wszystkich).
+// Ostatni wynik jest szarą podpowiedzią, a jego dotknięcie wpisuje go w całości.
 
 // 1 seria, 2-4 serie, 5 i więcej serii
 function setsLabel(count) {
@@ -29,23 +30,69 @@ function chipText({ kg, reps }) {
   return `${kg === '' ? 0 : kg}×${reps === '' ? '–' : reps}`
 }
 
+// Zmiana przyciskiem − lub +, zaokrąglona, żeby uniknąć wyników typu 82.49999
+const addTo = (value, delta) => Math.max(0, Math.round((Number(value) + delta) * 100) / 100)
+
+// Wspólna wartość pola we wszystkich seriach albo null, gdy serie się różnią
+const shared = (sets, field) => (sets.every((s) => s[field] === sets[0][field]) ? sets[0][field] : null)
+
 function ExerciseCard({ exercise, last, sets, onChange }) {
-  // Różnych serii nie da się zwinąć, bo wspólne pola nadpisałyby je jedną wartością
-  const allSame = sets.every((s) => s.kg === sets[0].kg && s.reps === sets[0].reps)
+  // Różnych serii nie da się zwinąć, żeby zawsze było widać, że nie są takie same
+  const allSame = shared(sets, 'kg') !== null && shared(sets, 'reps') !== null
+  const empty = sets.every((s) => s.kg === '' && s.reps === '')
+  const canFill = last !== null && empty
 
   // Różne serie na start są możliwe po powrocie do szkicu: wtedy od razu je pokazujemy
   const [open, setOpen] = useState(!allSame)
   // Numer wybranej serii albo null = wszystkie
-  const [selected, setSelected] = useState(allSame ? null : sets.length - 1)
-  const current = sets[selected ?? 0]
+  const [selected, setSelected] = useState(null)
 
   function toggle() {
     setOpen(!open)
     setSelected(null)
   }
 
-  function changeCurrent(patch) {
-    onChange(sets.map((s, i) => (selected === null || i === selected ? { ...s, ...patch } : s)))
+  const isActive = (i) => selected === null || i === selected
+
+  // Podmienia wszystkie serie. Gdy się różnią, od razu je pokazuje.
+  function replaceSets(newSets) {
+    if (newSets.some((s) => s.kg !== newSets[0].kg || s.reps !== newSets[0].reps)) setOpen(true)
+    if (selected !== null && selected >= newSets.length) setSelected(null)
+    onChange(newSets)
+  }
+
+  function typeValue(field, value) {
+    onChange(sets.map((s, i) => (isActive(i) ? { ...s, [field]: value } : s)))
+  }
+
+  // Przycisk − lub + zmienia każdą aktywną serię o tyle samo, więc różnice zostają.
+  // W pustym ćwiczeniu najpierw wpisuje ostatni wynik.
+  function stepValue(field, delta) {
+    const base = canFill ? last.sets.map((s) => ({ ...s })) : sets
+    const active = selected !== null && selected < base.length ? selected : null
+    const newSets = base.map((s, i) => {
+      if (active !== null && i !== active) return s
+      const start = s[field] === '' ? hintFor(field, i) : s[field]
+      return { ...s, [field]: addTo(start, delta) }
+    })
+    replaceSets(newSets)
+  }
+
+  // Podpowiedź dla serii o numerze i (gdy serii jest więcej niż ostatnio, bierzemy ostatnią)
+  function hintFor(field, i) {
+    return last ? last.sets[Math.min(i, last.sets.length - 1)][field] : 0
+  }
+
+  // Co pokazać w polu: wartość wybranej serii albo wspólną dla wszystkich.
+  // Gdy serie się różnią, pole jest puste z dopiskiem „różne".
+  function fieldProps(field) {
+    const value = selected === null ? shared(sets, field) : sets[selected][field]
+    return {
+      value: value ?? '',
+      hint: value === null ? 'różne' : hintFor(field, selected ?? 0),
+      onChange: (v) => typeValue(field, v),
+      onStep: (delta) => stepValue(field, delta),
+    }
   }
 
   // Nowa seria to kopia ostatniej i od razu jest wybrana
@@ -78,11 +125,23 @@ function ExerciseCard({ exercise, last, sets, onChange }) {
       </div>
 
       {/* Ostatni wynik jako punkt odniesienia */}
-      <p className="mb-3 text-sm text-neutral-400">
-        {last
-          ? `Ostatnio: ${formatSets(last.sets)} (${formatDate(last.date)})`
-          : 'Ostatnio: brak zapisanego wyniku'}
-      </p>
+      {last ? (
+        <button
+          type="button"
+          disabled={!canFill}
+          onClick={() => replaceSets(last.sets.map((s) => ({ ...s })))}
+          className="mb-1 min-h-11 text-left text-sm text-neutral-400"
+        >
+          Ostatnio:{' '}
+          {/* Podkreślenie = można dotknąć i wpisać; znika, gdy coś już jest wpisane */}
+          <span className={canFill ? 'text-beige-300 underline decoration-dotted underline-offset-4' : ''}>
+            {formatSets(last.sets)}
+          </span>{' '}
+          ({formatDate(last.date)})
+        </button>
+      ) : (
+        <p className="mb-3 text-sm text-neutral-400">Ostatnio: brak zapisanego wyniku</p>
+      )}
 
       {open && (
         <div className="mb-3 flex flex-wrap gap-2">
@@ -92,7 +151,7 @@ function ExerciseCard({ exercise, last, sets, onChange }) {
               type="button"
               aria-label={`Seria ${i + 1}: ${chipText(set)}`}
               aria-pressed={i === selected}
-              onClick={() => setSelected(i)}
+              onClick={() => setSelected(i === selected ? null : i)}
               className={`${chipClass} bg-neutral-800 ${
                 i === selected ? 'text-beige-300 ring-2 ring-beige-300' : 'text-neutral-300'
               }`}
@@ -116,15 +175,13 @@ function ExerciseCard({ exercise, last, sets, onChange }) {
           label={`${exercise.name} ciężar`}
           unit="kg"
           step={2.5}
-          value={current.kg}
-          onChange={(kg) => changeCurrent({ kg })}
+          {...fieldProps('kg')}
         />
         <NumberInput
           label={`${exercise.name} powtórzenia`}
           unit="powtórzeń"
           step={1}
-          value={current.reps}
-          onChange={(reps) => changeCurrent({ reps })}
+          {...fieldProps('reps')}
         />
       </div>
 

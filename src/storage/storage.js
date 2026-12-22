@@ -101,6 +101,18 @@ export function saveWorkout(userId, workout) {
   }
 }
 
+// Usuwa trening. Zwraca true, jeśli się udało.
+export function deleteWorkout(userId, id) {
+  try {
+    const store = readStore(userId)
+    if (store.tooNew) return false
+    writeStore(userId, store.workouts.filter((w) => w.id !== id))
+    return true
+  } catch {
+    return false
+  }
+}
+
 // --- Szkice: niezapisane treningi, osobno dla każdego profilu i dnia ---
 // Format: { date, savedId, values: { idĆwiczenia: [{ kg, reps }] } }
 // savedId = id zapisanego treningu, jeśli szkic to jego poprawka (inaczej null).
@@ -184,9 +196,9 @@ export function getExerciseHistory(userId, exerciseId) {
 
 // Ostatni zapisany wynik ćwiczenia (z dowolnego dnia, więc np. przysiady
 // z Wariantu 1 widać też w Wariancie 2). Zwraca { date, sets: [{ kg, reps }] } albo null.
-// skipId: trening do pominięcia (ten, który właśnie poprawiamy).
-export function getLastResult(userId, exerciseId, skipId = null) {
-  const all = loadWorkouts(userId).filter((w) => w.id !== skipId)
+// before: { date, id } treningu, który właśnie poprawiamy. Wtedy liczą się tylko wcześniejsze.
+export function getLastResult(userId, exerciseId, before = null) {
+  const all = loadWorkouts(userId).filter((w) => before === null || byDate(w, before) < 0)
   for (let i = all.length - 1; i >= 0; i--) {
     const exercise = all[i].exercises.find((e) => e.id === exerciseId)
     if (exercise && exercise.sets.length > 0) {

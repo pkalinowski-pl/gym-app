@@ -18,17 +18,31 @@ function App() {
   const [tab, setTab] = useState('trening')
   const [screen, setScreen] = useState('dashboard')
   const [dayId, setDayId] = useState(null)
+  // Zakładka Progres: „wykres" | „historia" oraz trening z historii otwarty do poprawienia
+  const [progressView, setProgressView] = useState('wykres')
+  const [editing, setEditing] = useState(null)
 
   // Krok 1: wybór profilu
   if (!userId) {
     return <UserSelect onSelect={setUserId} />
   }
 
-  // Zakładki Progres (wykresy) i Dane (kopia zapasowa, eksport)
+  // Poprawianie treningu z historii (bez dolnego paska, jak przy zwykłym treningu)
+  if (editing) {
+    return (
+      <Workout userId={userId} dayId={editing.day} editing={editing} onBack={() => setEditing(null)} />
+    )
+  }
+
+  // Zakładki Progres (wykresy, historia) i Dane (kopia zapasowa, eksport)
   if (tab === 'progres' || tab === 'dane') {
     return (
       <>
-        {tab === 'progres' ? <Progress userId={userId} /> : <Data />}
+        {tab === 'progres' ? (
+          <Progress userId={userId} view={progressView} onViewChange={setProgressView} onEdit={setEditing} />
+        ) : (
+          <Data />
+        )}
         <BottomNav active={tab} onChange={setTab} />
       </>
     )

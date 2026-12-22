@@ -26,7 +26,9 @@ Dolny pasek: **Trening**, **Progres**, **Dane**.
    - Każda zmiana od razu trafia do szkicu (osobno dla profilu i dnia), więc wyjście z ekranu nie kasuje wpisanych liczb.
    - Domyślnie 3 takie same serie: jedna para pól kg/powtórzenia zmienia wszystkie naraz.
    - Po dotknięciu „3 serie” można dodać lub usunąć serię albo wybrać jedną i zmienić tylko ją (w tych samych polach).
-4. **Progres** – wybór ćwiczenia i wykres ciężaru maksymalnego / objętości w czasie (Recharts).
+4. **Progres** – dwa widoki:
+   - **Wykres:** wybór ćwiczenia i wykres ciężaru maksymalnego / objętości w czasie (Recharts).
+   - **Historia:** lista treningów od najnowszego; dotknięcie otwiera trening do poprawienia (serie, data) lub usunięcia.
 5. **Dane** – kopia zapasowa i import JSON, eksport CSV do analizy na komputerze.
 
 ## Stan i kierunek rozwoju

@@ -1,9 +1,16 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { DAYS } from '../data/plan'
 import BackButton from '../components/BackButton'
 import ExerciseCard from '../components/ExerciseCard'
 import { formatDate } from '../format'
-import { clearDraft, getLastResult, loadDraft, saveDraft, saveWorkout } from '../storage/storage'
+import {
+  clearDraft,
+  deleteWorkout,
+  getLastResult,
+  loadDraft,
+  saveDraft,
+  saveWorkout,
+} from '../storage/storage'
 
 // Tyle serii ma na start każde ćwiczenie (na karcie można dodać lub usunąć)
 const DEFAULT_SETS = 3
@@ -18,7 +25,7 @@ function todayString() {
 const emptySets = () => Array.from({ length: DEFAULT_SETS }, () => ({ kg: '', reps: '' }))
 const isEmpty = (sets) => sets.every((s) => s.kg === '' && s.reps === '')
 
-// Serie na start: ze szkicu, a gdy go nie ma, puste
+// Serie na start: ze szkicu lub poprawianego treningu, a gdy ich nie ma, puste
 function startValues(day, draft) {
   return Object.fromEntries(
     day.exercises.map((e) => {
@@ -28,19 +35,33 @@ function startValues(day, draft) {
   )
 }
 
-const lastResultsFor = (userId, day, skipId) =>
-  Object.fromEntries(day.exercises.map((e) => [e.id, getLastResult(userId, e.id, skipId)]))
+// Zapisany trening w tym samym układzie co szkic
+const toDraft = (workout) => ({
+  date: workout.date,
+  savedId: workout.id,
+  values: Object.fromEntries(workout.exercises.map((e) => [e.id, e.sets])),
+})
+
+// Ostatnie wyniki. Przy poprawianiu zapisanego treningu: tylko te sprzed niego.
+const lastResultsFor = (userId, day, date, savedId) => {
+  const before = savedId === null ? null : { date, id: savedId }
+  return Object.fromEntries(day.exercises.map((e) => [e.id, getLastResult(userId, e.id, before)]))
+}
 
 // Ekran 4: trening wybranego dnia.
 // Każda zmiana od razu trafia do szkicu, więc wyjście z ekranu nie kasuje wpisanych liczb.
+// "editing" = trening z historii do poprawienia (albo null). Wtedy nie używamy szkicu:
+// zmiany wchodzą w życie dopiero po „Zapisz zmiany".
 // Stan "values": id ćwiczenia -> lista serii, np. { "rdl": [{ kg: 60, reps: 8 }, ...] }
-function Workout({ userId, dayId, onBack }) {
+function Workout({ userId, dayId, editing = null, onBack }) {
   const day = DAYS[dayId]
 
   // Ostatnie wyniki z poprzednich treningów (punkt odniesienia). Wczytujemy raz,
   // przy wejściu na ekran, więc po zapisie nadal widać wynik sprzed tego treningu.
-  const [draft] = useState(() => loadDraft(userId, dayId))
-  const [lastResults, setLastResults] = useState(() => lastResultsFor(userId, day, draft?.savedId))
+  const [draft] = useState(() => (editing ? toDraft(editing) : loadDraft(userId, dayId)))
+  const [lastResults, setLastResults] = useState(() =>
+    lastResultsFor(userId, day, draft?.date, draft?.savedId ?? null),
+  )
   const [values, setValues] = useState(() => startValues(day, draft))
   // Data treningu (null = nic jeszcze nie wpisano) i id, jeśli trening jest już zapisany
   const [date, setDate] = useState(draft?.date ?? null)
@@ -49,14 +70,28 @@ function Workout({ userId, dayId, onBack }) {
   const [resetCount, setResetCount] = useState(0)
   // Komunikat po kliknięciu „Zapisz trening"
   const [message, setMessage] = useState(null)
+  // Czy przy poprawianiu są niezapisane zmiany
+  const [dirty, setDirty] = useState(false)
+
+  // Nowy ekran zaczynamy od góry, nawet gdy lista była przewinięta
+  useEffect(() => {
+    window.scrollTo(0, 0) // w klamrach, bo efekt nie może zwracać wyniku scrollTo
+  }, [])
 
   function changeSets(exerciseId, newSets) {
     const newValues = { ...values, [exerciseId]: newSets }
+    if (editing) {
+      setValues(newValues)
+      setDirty(true)
+      setMessage(null)
+      return
+    }
+
     // Ekran został otwarty od zapisanego treningu z innego dnia: to już nowy trening
     const isNewDay = message?.type === 'ok' && date !== todayString()
     const newDate = isNewDay ? todayString() : (date ?? todayString())
     const newSavedId = isNewDay ? null : savedId
-    if (isNewDay) setLastResults(lastResultsFor(userId, day, null))
+    if (isNewDay) setLastResults(lastResultsFor(userId, day, null, null))
 
     setValues(newValues)
     setDate(newDate)
@@ -76,11 +111,39 @@ function Workout({ userId, dayId, onBack }) {
     if (!window.confirm('Usunąć niezapisane liczby i zacząć od nowa?')) return
     clearDraft(userId, dayId)
     setValues(startValues(day, null))
-    setLastResults(lastResultsFor(userId, day, null))
+    setLastResults(lastResultsFor(userId, day, null, null))
     setDate(null)
     setSavedId(null)
     setMessage(null)
     setResetCount((n) => n + 1)
+  }
+
+  function changeDate(newDate) {
+    if (newDate === '' || newDate > todayString()) return
+    setDate(newDate)
+    setLastResults(lastResultsFor(userId, day, newDate, savedId))
+    setDirty(true)
+    setMessage(null)
+  }
+
+  function handleBack() {
+    if (dirty && !window.confirm('Porzucić niezapisane zmiany?')) return
+    onBack()
+  }
+
+  // Szkic poprawki tego samego treningu byłby już nieaktualny i mógłby cofnąć zmiany z historii
+  function clearDraftOfEdited() {
+    if (loadDraft(userId, dayId)?.savedId === editing.id) clearDraft(userId, dayId)
+  }
+
+  function handleDelete() {
+    if (!window.confirm(`Usunąć trening ${day.name} z ${formatDate(editing.date)}? Tego nie da się cofnąć.`)) return
+    if (deleteWorkout(userId, editing.id)) {
+      clearDraftOfEdited()
+      onBack()
+    } else {
+      setMessage({ type: 'error', text: 'Nie udało się usunąć treningu.' })
+    }
   }
 
   // Zbiera trening i zapisuje go w localStorage.
@@ -110,11 +173,17 @@ function Workout({ userId, dayId, onBack }) {
 
     const workout = { date: date ?? todayString(), day: dayId, exercises }
     if (savedId !== null) workout.id = savedId // poprawka już zapisanego treningu
+    // Ćwiczeń, których nie ma już w planie, nie widać na ekranie, ale ich nie gubimy
+    if (editing) {
+      exercises.push(...editing.exercises.filter((e) => !day.exercises.some((p) => p.id === e.id)))
+    }
     const id = saveWorkout(userId, workout)
     if (id !== null) {
       setSavedId(id)
-      clearDraft(userId, dayId)
-      setMessage({ type: 'ok', text: `Zapisano trening ✓ (ćwiczenia: ${exercises.length})` })
+      setDirty(false)
+      if (editing) clearDraftOfEdited()
+      else clearDraft(userId, dayId)
+      setMessage({ type: 'ok', text: `${editing ? 'Zapisano zmiany' : 'Zapisano trening'} ✓ (ćwiczenia: ${exercises.length})` })
     } else {
       setMessage({ type: 'error', text: 'Nie udało się zapisać (localStorage niedostępny).' })
     }
@@ -122,11 +191,25 @@ function Workout({ userId, dayId, onBack }) {
 
   return (
     <div className="p-3 pb-8">
-      <BackButton onClick={onBack} />
+      <BackButton onClick={handleBack} />
       <h1 className="mb-4 text-3xl font-bold">{day.name}</h1>
 
+      {editing && (
+        <label className="mb-4 flex items-center justify-between gap-3 text-neutral-400">
+          Data treningu
+          <input
+            type="date"
+            value={date}
+            max={todayString()}
+            onChange={(e) => changeDate(e.target.value)}
+            className="h-12 rounded-xl bg-neutral-900 px-3 text-lg text-neutral-100 ring-1 ring-neutral-700
+                       focus:outline-none focus:ring-2 focus:ring-beige-300"
+          />
+        </label>
+      )}
+
       {/* Szkic z wcześniejszego dnia: zapisze się ze swoją datą albo można go odrzucić */}
-      {date !== null && date !== todayString() && message?.type !== 'ok' && (
+      {!editing && date !== null && date !== todayString() && message?.type !== 'ok' && (
         <div className="mb-4 flex items-center justify-between gap-2 rounded-xl bg-beige-950 px-3 text-sm text-beige-300">
           <span className="py-3">Niezapisany trening z {formatDate(date)}</span>
           <button type="button" onClick={startOver} className="h-11 shrink-0 px-1 font-semibold underline">
@@ -164,8 +247,14 @@ function Workout({ userId, dayId, onBack }) {
         className="mt-4 h-14 w-full rounded-2xl bg-beige-300 text-lg font-bold
                    text-neutral-900 active:bg-beige-400 disabled:opacity-50"
       >
-        {message?.type === 'ok' ? 'Zapisano ✓' : 'Zapisz trening'}
+        {message?.type === 'ok' ? 'Zapisano ✓' : editing ? 'Zapisz zmiany' : 'Zapisz trening'}
       </button>
+
+      {editing && (
+        <button type="button" onClick={handleDelete} className="mt-4 h-12 w-full text-sm text-red-300">
+          Usuń trening
+        </button>
+      )}
     </div>
   )
 }

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { ALL_EXERCISES, USERS } from '../data/plan'
 import { getExerciseHistory } from '../storage/storage'
+import History from './History'
 
 // Dwie miary do wyboru: największy ciężar albo objętość (suma kg × powtórzenia)
 const METRICS = {
@@ -13,19 +14,47 @@ const METRICS = {
 const shortDate = (iso) => iso.slice(8, 10) + '.' + iso.slice(5, 7)
 const fullDate = (iso) => shortDate(iso) + '.' + iso.slice(0, 4)
 
-// Zakładka „Progres": wybór ćwiczenia i wykres zmian w czasie
-function Progress({ userId }) {
-  const [exerciseId, setExerciseId] = useState(ALL_EXERCISES[0].id)
-  const [metric, setMetric] = useState('maxKg')
+const VIEWS = { wykres: 'Wykres', historia: 'Historia' }
 
+// Zakładka „Progres": wykres ćwiczenia albo historia treningów
+function Progress({ userId, view, onViewChange, onEdit }) {
   const user = USERS.find((u) => u.id === userId)
-  const history = getExerciseHistory(userId, exerciseId)
 
   return (
     <div className="p-3 pb-24">
       <h1 className="mb-1 text-3xl font-bold">Progres</h1>
       <p className="mb-4 text-neutral-400">{user.name}</p>
 
+      <div className="mb-5 grid grid-cols-2 border-b border-neutral-800">
+        {Object.entries(VIEWS).map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            onClick={() => onViewChange(id)}
+            aria-pressed={view === id}
+            className={`-mb-px h-12 border-b-2 font-semibold ${
+              view === id ? 'border-beige-300 text-beige-300' : 'border-transparent text-neutral-400'
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {view === 'historia' ? <History userId={userId} onEdit={onEdit} /> : <ExerciseChart userId={userId} />}
+    </div>
+  )
+}
+
+// Wybór ćwiczenia i wykres zmian w czasie
+function ExerciseChart({ userId }) {
+  const [exerciseId, setExerciseId] = useState(ALL_EXERCISES[0].id)
+  const [metric, setMetric] = useState('maxKg')
+
+  const history = getExerciseHistory(userId, exerciseId)
+
+  return (
+    <div>
       {/* Wybór ćwiczenia */}
       <label className="mb-1 block text-sm text-neutral-400" htmlFor="exercise">
         Ćwiczenie

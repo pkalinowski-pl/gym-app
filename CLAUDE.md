@@ -1,6 +1,6 @@
-# Projekt: Dziennik Treningowy (Piotri & Łuki)
+# Projekt: PurrGainz – dziennik treningowy (Piotri & Łuki)
 
-Robocza nazwa i logo: **PurrGainz** (na razie tylko na ekranie startowym; tytuł strony i nazwa zainstalowanej aplikacji są jeszcze stare).
+Nazwa aplikacji: **PurrGainz** (logo na ekranie startowym, tytuł strony i podpis ikony na telefonie). Ikona: szary kot napinający biceps (`public/icons/`).
 
 ## Cel projektu
 Prosta, mobilna aplikacja webowa (PWA, mobile-first, dark mode) do śledzenia treningów siłowych i progresu dla dwóch użytkowników.

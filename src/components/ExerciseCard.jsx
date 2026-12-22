@@ -6,8 +6,8 @@ import NumberInput from './NumberInput'
 // "sets" to lista serii [{ kg, reps }], "last" to ostatni wynik { date, sets } albo null.
 //
 // Zwykle pola zmieniają wszystkie serie naraz (selected = null).
-// Po dotknięciu „3 serie" widać poszczególne serie. Po wybraniu jednej z nich
-// te same pola zmieniają tylko ją (ponowne dotknięcie wraca do wszystkich).
+// Po dotknięciu „3 serie" widać listę serii. Po wybraniu jednej z nich pola przenoszą się
+// do jej wiersza i zmieniają tylko ją (ponowne dotknięcie wraca do wszystkich).
 // Ostatni wynik jest szarą podpowiedzią, a jego dotknięcie wpisuje go w całości.
 
 // 1 seria, 2-4 serie, 5 i więcej serii
@@ -24,10 +24,10 @@ function formatSets(sets) {
   return sets.map((s) => `${s.kg}×${s.reps}`).join(', ')
 }
 
-// Napis na przycisku serii; kreska oznacza brak wartości
-function chipText({ kg, reps }) {
-  if (kg === '' && reps === '') return '–'
-  return `${kg === '' ? 0 : kg}×${reps === '' ? '–' : reps}`
+// Wynik serii w wierszu listy, np. "60 kg × 8"
+function setText({ kg, reps }) {
+  if (reps === '') return kg === '' ? 'wpisz' : `${kg} kg, wpisz powtórzenia`
+  return `${kg === '' ? 0 : kg} kg × ${reps}`
 }
 
 // Zmiana przyciskiem − lub +, zaokrąglona, żeby uniknąć wyników typu 82.49999
@@ -103,10 +103,27 @@ function ExerciseCard({ exercise, last, sets, onChange }) {
 
   function removeSelected() {
     onChange(sets.filter((_, i) => i !== selected))
-    setSelected(Math.min(selected, sets.length - 2))
+    setSelected(null)
   }
 
-  const chipClass = 'h-11 min-w-11 rounded-xl px-3 text-sm font-semibold active:bg-neutral-700'
+  // Jedna para pól: nad listą (wszystkie serie) albo w wierszu wybranej serii
+  const fields = (
+    <div className="flex gap-3">
+      <NumberInput
+        label={`${exercise.name} ciężar`}
+        unit="kg"
+        step={2.5}
+        decimal
+        {...fieldProps('kg')}
+      />
+      <NumberInput
+        label={`${exercise.name} powtórzenia`}
+        unit="powtórzeń"
+        step={1}
+        {...fieldProps('reps')}
+      />
+    </div>
+  )
 
   return (
     <section className="rounded-2xl bg-neutral-900 p-3 ring-1 ring-neutral-800">
@@ -143,57 +160,56 @@ function ExerciseCard({ exercise, last, sets, onChange }) {
         <p className="mb-3 text-sm text-neutral-400">Ostatnio: brak zapisanego wyniku</p>
       )}
 
-      {open && (
-        <div className="mb-3 flex flex-wrap gap-2">
-          {sets.map((set, i) => (
-            <button
-              key={i}
-              type="button"
-              aria-label={`Seria ${i + 1}: ${chipText(set)}`}
-              aria-pressed={i === selected}
-              onClick={() => setSelected(i === selected ? null : i)}
-              className={`${chipClass} bg-neutral-800 ${
-                i === selected ? 'text-beige-300 ring-2 ring-beige-300' : 'text-neutral-300'
-              }`}
-            >
-              {chipText(set)}
-            </button>
-          ))}
-          <button
-            type="button"
-            aria-label="Dodaj serię"
-            onClick={addSet}
-            className={`${chipClass} text-neutral-400 ring-1 ring-neutral-700`}
-          >
-            +
-          </button>
-        </div>
+      {selected === null && (
+        <>
+          {open && <p className="mb-2 text-sm font-semibold text-neutral-300">Wszystkie serie</p>}
+          {fields}
+        </>
       )}
 
-      <div className="flex gap-3">
-        <NumberInput
-          label={`${exercise.name} ciężar`}
-          unit="kg"
-          step={2.5}
-          decimal
-          {...fieldProps('kg')}
-        />
-        <NumberInput
-          label={`${exercise.name} powtórzenia`}
-          unit="powtórzeń"
-          step={1}
-          {...fieldProps('reps')}
-        />
-      </div>
-
-      {open && selected !== null && sets.length > 1 && (
-        <button
-          type="button"
-          onClick={removeSelected}
-          className="mt-1 ml-auto block h-11 px-2 text-sm text-neutral-400"
-        >
-          Usuń serię {selected + 1}
-        </button>
+      {open && (
+        <ul className="mt-3 divide-y divide-neutral-800 border-t border-neutral-800">
+          {sets.map((set, i) => {
+            const isSelected = i === selected
+            const isBlank = set.reps === ''
+            return (
+              <li key={i} className={isSelected ? 'pb-3' : ''}>
+                <div className="flex items-center">
+                  <button
+                    type="button"
+                    aria-expanded={isSelected}
+                    onClick={() => setSelected(isSelected ? null : i)}
+                    className="flex h-12 flex-1 items-center justify-between gap-3 text-left"
+                  >
+                    <span className={isSelected ? 'font-semibold text-beige-300' : 'text-neutral-400'}>
+                      Seria {i + 1}
+                      {isSelected && ' ▴'}
+                    </span>
+                    {!isSelected && (
+                      <span className="flex items-center gap-3">
+                        <span className={isBlank ? 'text-neutral-500' : 'font-semibold'}>{setText(set)}</span>
+                        <span aria-hidden="true" className="text-xl text-neutral-500">
+                          ›
+                        </span>
+                      </span>
+                    )}
+                  </button>
+                  {isSelected && sets.length > 1 && (
+                    <button type="button" onClick={removeSelected} className="h-12 pl-4 text-sm text-red-300">
+                      Usuń
+                    </button>
+                  )}
+                </div>
+                {isSelected && fields}
+              </li>
+            )
+          })}
+          <li>
+            <button type="button" onClick={addSet} className="h-12 w-full text-left font-semibold text-beige-300">
+              + Dodaj serię
+            </button>
+          </li>
+        </ul>
       )}
     </section>
   )

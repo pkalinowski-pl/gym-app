@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { formatDate } from '../format'
 import NumberInput from './NumberInput'
 
 // Karta jednego ćwiczenia: nazwa i jedna para pól (kg oraz powtórzenia).
@@ -7,12 +8,6 @@ import NumberInput from './NumberInput'
 // Zwykle pola zmieniają wszystkie serie naraz (selected = null).
 // Po dotknięciu „3 serie" widać poszczególne serie. Po wybraniu jednej z nich
 // te same pola zmieniają tylko ją.
-
-// "2026-12-19" -> "19.12.2026"
-function formatDate(iso) {
-  const [y, m, d] = iso.split('-')
-  return `${d}.${m}.${y}`
-}
 
 // 1 seria, 2-4 serie, 5 i więcej serii
 function setsLabel(count) {
@@ -35,11 +30,13 @@ function chipText({ kg, reps }) {
 }
 
 function ExerciseCard({ exercise, last, sets, onChange }) {
-  const [open, setOpen] = useState(false)
-  const [selected, setSelected] = useState(null) // numer wybranej serii albo null = wszystkie
-
   // Różnych serii nie da się zwinąć, bo wspólne pola nadpisałyby je jedną wartością
   const allSame = sets.every((s) => s.kg === sets[0].kg && s.reps === sets[0].reps)
+
+  // Różne serie na start są możliwe po powrocie do szkicu: wtedy od razu je pokazujemy
+  const [open, setOpen] = useState(!allSame)
+  // Numer wybranej serii albo null = wszystkie
+  const [selected, setSelected] = useState(allSame ? null : sets.length - 1)
   const current = sets[selected ?? 0]
 
   function toggle() {

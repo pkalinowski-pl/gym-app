@@ -1,6 +1,7 @@
 import { MENU_CARDS, USERS } from '../data/plan'
 import DayCard from '../components/DayCard'
 import BackButton from '../components/BackButton'
+import { loadDraft } from '../storage/storage'
 
 // Ekran 2: główny panel – 3 karty dni treningowych
 function Dashboard({ userId, onPickDay, onPickLegs, onChangeUser }) {
@@ -11,6 +12,9 @@ function Dashboard({ userId, onPickDay, onPickLegs, onChangeUser }) {
     if (card.day) onPickDay(card.day)
     else onPickLegs()
   }
+
+  // Czy dla tej karty jest niedokończony trening (przy nogach: w którymś wariancie)
+  const inProgress = (card) => (card.variants ?? [card.day]).some((dayId) => loadDraft(userId, dayId))
 
   return (
     <div className="p-6">
@@ -23,6 +27,7 @@ function Dashboard({ userId, onPickDay, onPickLegs, onChangeUser }) {
             emoji={card.emoji}
             image={card.image}
             label={card.label}
+            note={inProgress(card) ? 'w trakcie' : null}
             onClick={() => handleClick(card)}
           />
         ))}

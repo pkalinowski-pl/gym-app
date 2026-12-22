@@ -1,7 +1,8 @@
 // Duża karta (przycisk) z grafiką i podpisem.
 // Używana na panelu głównym, przy wyborze wariantu nóg i przy wyborze profilu.
 // Grafika to emoji albo (gdy podano "image") zdjęcie w kolorze tła karty.
-function DayCard({ emoji, image, label, onClick }) {
+// "note" to opcjonalny mały dopisek pod podpisem, np. „w trakcie".
+function DayCard({ emoji, image, label, note, onClick }) {
   return (
     <button
       onClick={onClick}
@@ -16,7 +17,10 @@ function DayCard({ emoji, image, label, onClick }) {
       ) : (
         <span className="text-5xl">{emoji}</span>
       )}
-      <span className="text-2xl font-bold">{label}</span>
+      <span>
+        <span className="block text-2xl font-bold">{label}</span>
+        {note && <span className="block text-sm text-beige-300">{note}</span>}
+      </span>
     </button>
   )
 }

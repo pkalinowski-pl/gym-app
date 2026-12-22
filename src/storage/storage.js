@@ -70,6 +70,9 @@ function readStore(userId) {
   }
 }
 
+// Kolejność chronologiczna: po dacie, potem po id
+const byDate = (a, b) => a.date.localeCompare(b.date) || a.id - b.id
+
 function writeStore(userId, workouts) {
   localStorage.setItem(keyFor(userId), JSON.stringify({ version: CURRENT_VERSION, workouts }))
 }
@@ -79,15 +82,52 @@ export function loadWorkouts(userId) {
   return readStore(userId).workouts
 }
 
-// Dopisuje nowy trening na koniec listy. Zwraca true, jeśli się udało.
+// Zapisuje trening. Bez "id" dodaje nowy, a z "id" zamienia
+// wcześniej zapisany (poprawka tego samego treningu). Zwraca id albo null, jeśli się nie udało.
 export function saveWorkout(userId, workout) {
   try {
     const store = readStore(userId)
-    if (store.tooNew) return false
-    writeStore(userId, [...store.workouts, { id: Date.now(), ...workout }])
-    return true
+    if (store.tooNew) return null
+    const saved = { ...workout, id: workout.id ?? Date.now() }
+    const exists = store.workouts.some((w) => w.id === saved.id)
+    const workouts = exists
+      ? store.workouts.map((w) => (w.id === saved.id ? saved : w))
+      : [...store.workouts, saved]
+    // Sortujemy, bo dokończony szkic może mieć wcześniejszą datę niż ostatni trening
+    writeStore(userId, workouts.sort(byDate))
+    return saved.id
   } catch {
-    return false // np. brak miejsca albo zablokowany localStorage
+    return null // np. brak miejsca albo zablokowany localStorage
+  }
+}
+
+// --- Szkice: niezapisane treningi, osobno dla każdego profilu i dnia ---
+// Format: { date, savedId, values: { idĆwiczenia: [{ kg, reps }] } }
+// savedId = id zapisanego treningu, jeśli szkic to jego poprawka (inaczej null).
+const draftKey = (userId, dayId) => `gym-app:${userId}:draft:${dayId}`
+
+export function loadDraft(userId, dayId) {
+  try {
+    const draft = JSON.parse(localStorage.getItem(draftKey(userId, dayId)))
+    return draft?.date && draft.values ? draft : null
+  } catch {
+    return null
+  }
+}
+
+export function saveDraft(userId, dayId, draft) {
+  try {
+    localStorage.setItem(draftKey(userId, dayId), JSON.stringify(draft))
+  } catch {
+    // brak miejsca: trening nadal jest na ekranie, a błąd pokaże „Zapisz trening"
+  }
+}
+
+export function clearDraft(userId, dayId) {
+  try {
+    localStorage.removeItem(draftKey(userId, dayId))
+  } catch {
+    // celowo ignorujemy
   }
 }
 
@@ -106,9 +146,7 @@ export function addWorkouts(userId, incoming) {
       fresh.push(workout)
     }
     // Zachowujemy kolejność chronologiczną (po dacie, potem po id)
-    const merged = [...store.workouts, ...fresh].sort(
-      (a, b) => a.date.localeCompare(b.date) || a.id - b.id,
-    )
+    const merged = [...store.workouts, ...fresh].sort(byDate)
     writeStore(userId, merged)
     return { added: fresh.length, skipped: incoming.length - fresh.length }
   } catch {
@@ -146,8 +184,9 @@ export function getExerciseHistory(userId, exerciseId) {
 
 // Ostatni zapisany wynik ćwiczenia (z dowolnego dnia, więc np. przysiady
 // z Wariantu 1 widać też w Wariancie 2). Zwraca { date, sets: [{ kg, reps }] } albo null.
-export function getLastResult(userId, exerciseId) {
-  const all = loadWorkouts(userId)
+// skipId: trening do pominięcia (ten, który właśnie poprawiamy).
+export function getLastResult(userId, exerciseId, skipId = null) {
+  const all = loadWorkouts(userId).filter((w) => w.id !== skipId)
   for (let i = all.length - 1; i >= 0; i--) {
     const exercise = all[i].exercises.find((e) => e.id === exerciseId)
     if (exercise && exercise.sets.length > 0) {

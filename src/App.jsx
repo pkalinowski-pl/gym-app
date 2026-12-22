@@ -49,6 +49,7 @@ function App() {
       <div className="pb-20">
         {screen === 'legs' ? (
           <LegVariant
+            userId={userId}
             onPick={(id) => {
               setDayId(id)
               setScreen('workout')
